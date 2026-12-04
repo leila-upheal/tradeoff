@@ -130,7 +130,7 @@ instead of encouraging open-ended optimization.
 
 ### Opportunity Cost Layer
 
-Users allocate 5 hours across priority categories. The engine uses that distribution to translate saved or spent time into a human-readable summary, such as what that time could go toward instead.
+Users divide 5 shares across priority categories. The engine splits the actual saved or spent time in those proportions (in 5-minute steps that always add up to the total) to translate it into a human-readable summary, such as what that time could go toward instead.
 
 ## Where To Tweak Presets And Assumptions
 

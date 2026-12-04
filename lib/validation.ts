@@ -34,10 +34,18 @@ export function getNumericError(value: number, label: string) {
   return undefined;
 }
 
-export function getPriorityAllocationError(totalHours: number, targetHours = 5) {
-  return totalHours === targetHours
+export function getPriorityAllocationError(totalShares: number, targetShares = 5) {
+  return totalShares === targetShares
     ? undefined
-    : `Allocate exactly ${targetHours} hours. You currently have ${totalHours}.`;
+    : `Assign all ${targetShares} shares. You've assigned ${totalShares}.`;
+}
+
+export function getSavingsVsPriceError(likelySavings: number, productPrice: number) {
+  return Number.isFinite(likelySavings) &&
+    Number.isFinite(productPrice) &&
+    likelySavings > productPrice
+    ? "Likely savings can't be more than the product price."
+    : undefined;
 }
 
 export function getResultReadiness(
@@ -46,7 +54,7 @@ export function getResultReadiness(
 ): ResultReadiness {
   const sharedChecks: ReadinessCheck[] = [
     {
-      label: "Allocate all 5 reclaimed hours across your priorities",
+      label: "Assign all 5 shares across your priorities",
       valid: priorityHours === 5,
     },
   ];
@@ -72,7 +80,8 @@ export function getResultReadiness(
     isNonNegativeNumber(formState.productPrice) &&
     isNonNegativeNumber(formState.likelySavings) &&
     isNonNegativeNumber(formState.searchHours) &&
-    isNonNegativeNumber(formState.hourlyTimeValue);
+    isNonNegativeNumber(formState.hourlyTimeValue) &&
+    !getSavingsVsPriceError(formState.likelySavings, formState.productPrice);
 
   return {
     isReady: sharedChecks.every((item) => item.valid) && hasCoreInputs,

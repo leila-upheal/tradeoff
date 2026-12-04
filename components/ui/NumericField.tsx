@@ -42,7 +42,9 @@ export function NumericField({
         min={min}
         max={max}
         step={step}
-        onChange={(event) => onChange(Number(event.target.value))}
+        onChange={(event) =>
+          onChange(event.target.value.trim() === "" ? Number.NaN : Number(event.target.value))
+        }
         className={`w-full appearance-none rounded-[20px] border bg-white/92 py-3.5 text-base text-ink outline-none transition [font-variant-numeric:tabular-nums] placeholder:text-ink/30 focus:ring-4 ${
           invalid
             ? "border-[#d08a78] focus:border-[#c06f57] focus:ring-[#c06f57]/10"

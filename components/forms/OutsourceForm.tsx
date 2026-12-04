@@ -32,8 +32,10 @@ export function OutsourceForm({
           label="Estimated time to do it yourself"
           hint="Use your own real-world estimate, not the ideal version."
           error={diyHoursError}
-        >
+        
+          inputId="diy-hours">
           <NumericField
+            id="diy-hours"
             min={0}
             step={0.25}
             placeholder="2.5"
@@ -48,8 +50,10 @@ export function OutsourceForm({
           label="Cost to outsource"
           hint="Include the realistic all-in price you would pay."
           error={outsourceCostError}
-        >
+        
+          inputId="outsource-cost">
           <NumericField
+            id="outsource-cost"
             min={0}
             step={1}
             placeholder="120"
@@ -191,7 +195,7 @@ export function OutsourceForm({
 
       <FieldWrapper
         label="Where do you most want more time?"
-        hint="Allocate exactly 5 hours. This later shapes the opportunity-cost language in the result."
+        hint="Assign all 5 shares. Your real time saved is split in these proportions in the result."
       >
         <PriorityAllocator
           value={value.priorities}

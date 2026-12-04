@@ -95,16 +95,18 @@ export function formatCurrency(value: number) {
 
 export function formatHours(hours: number) {
   const absoluteHours = Math.abs(hours);
+  const minutes = Math.round((absoluteHours * 60) / 5) * 5;
 
-  if (absoluteHours < 1) {
-    const minutes = Math.max(5, Math.round((absoluteHours * 60) / 5) * 5);
+  if (minutes < 60) {
     return `${minutes} min`;
   }
 
-  const rounded = Math.round(absoluteHours * 10) / 10;
-  const suffix = rounded === 1 ? "hour" : "hours";
+  // Same 5-minute rounding as the priority split, so totals and parts agree.
+  const wholeHours = Math.floor(minutes / 60);
+  const extraMinutes = minutes % 60;
+  const hourLabel = `${wholeHours} ${wholeHours === 1 ? "hour" : "hours"}`;
 
-  return `${rounded} ${suffix}`;
+  return extraMinutes === 0 ? hourLabel : `${hourLabel} ${extraMinutes} min`;
 }
 
 function formatSignedCurrency(value: number) {
@@ -137,15 +139,37 @@ function getConfidence(score: number, threshold: number): DecisionConfidence {
   return "high";
 }
 
+// Splits the real hours (not a fixed 5) across priorities in proportion to the
+// user's shares. Works in 5-minute units with largest-remainder rounding so the
+// displayed slices always add up to the displayed total.
 function getPrioritySlices(priorities: PriorityAllocation, hours: number) {
-  const totalReferenceHours = 5;
+  const weighted = (Object.entries(priorities) as [PriorityCategory, number][])
+    .filter(([, shares]) => shares > 0);
+  const totalShares = weighted.reduce((sum, [, shares]) => sum + shares, 0);
 
-  return (Object.entries(priorities) as [PriorityCategory, number][])
-    .filter(([, allocated]) => allocated > 0)
-    .map(([category, allocated]) => ({
-      category,
-      hours: (allocated / totalReferenceHours) * hours,
-    }))
+  if (totalShares === 0) {
+    return [];
+  }
+
+  const totalUnits = Math.round((Math.max(hours, 0) * 60) / 5);
+  const exact = weighted.map(([category, shares], index) => {
+    const units = (shares / totalShares) * totalUnits;
+    return { category, index, units: Math.floor(units), remainder: units % 1 };
+  });
+  let leftover = totalUnits - exact.reduce((sum, slice) => sum + slice.units, 0);
+
+  [...exact]
+    .sort((left, right) => right.remainder - left.remainder || left.index - right.index)
+    .forEach((slice) => {
+      if (leftover > 0) {
+        slice.units += 1;
+        leftover -= 1;
+      }
+    });
+
+  return exact
+    .filter((slice) => slice.units > 0)
+    .map((slice) => ({ category: slice.category, hours: (slice.units * 5) / 60 }))
     .sort((left, right) => right.hours - left.hours);
 }
 
@@ -174,8 +198,15 @@ export function summarizeOpportunityAllocation(
       : "This choice does not change your time much.";
   }
 
-  const topSlices = getPrioritySlices(priorities, positiveHours).slice(0, 3);
-  const parts = topSlices.map(
+  const slices = getPrioritySlices(priorities, positiveHours);
+
+  if (slices.length === 0) {
+    return framing === "spent"
+      ? "The time cost here is small."
+      : "This choice does not change your time much.";
+  }
+
+  const parts = slices.map(
     (slice) => `${formatHours(slice.hours)} for ${slice.category.toLowerCase()}`,
   );
   const joinedParts = joinWithAnd(parts);
@@ -478,7 +509,9 @@ function evaluateOutsourceDecision(
 
   let recommendationState = "not-enough-clarity-yet";
 
-  if (
+  if (savedTimeHours < 0.25) {
+    recommendationState = "coordination-cost-cancels-the-savings";
+  } else if (
     inputs.budgetReality === "not-realistic" &&
     practicalScore >= 2 &&
     savedTimeHours >= 1
@@ -528,12 +561,17 @@ function evaluateOutsourceDecision(
     recommendationState = getPresetRedesignState(inputs);
   }
 
-  const confidence =
+  const baseConfidence: DecisionConfidence =
     feasibilityPenalty >= 3 || mixedSignals >= 3
       ? "low"
       : practicalScore >= 7 || practicalScore <= -3
         ? "high"
         : "medium";
+  const confidence: DecisionConfidence =
+    recommendationState === "trial-outsource-for-1-month" &&
+    baseConfidence === "high"
+      ? "medium"
+      : baseConfidence;
 
   const recommendation = getRecommendationLabel(recommendationState);
 
@@ -553,10 +591,14 @@ function evaluateOutsourceDecision(
 
   const rationale = [
     `Doing it yourself still takes about ${formatHours(inputs.diyHours)} each time.`,
-    `After handoff admin, the realistic time back is closer to ${formatHours(savedTimeHours)}.`,
-    `The current quote works out to about ${formatCurrency(
-      effectiveHourlyCost,
-    )} per hour saved.`,
+    savedTimeHours < 0.25
+      ? "After handoff admin, there is almost no time back."
+      : `After handoff admin, the realistic time back is closer to ${formatHours(savedTimeHours)}.`,
+    savedTimeHours < 0.25
+      ? `At ${formatCurrency(outsourceCostTotal)}, you would be paying for very little time back.`
+      : `The current quote works out to about ${formatCurrency(
+          effectiveHourlyCost,
+        )} per hour saved.`,
     inputs.timeUsefulness === "yes"
       ? "That saved time looks usable enough to matter in real life."
       : inputs.timeUsefulness === "somewhat"
@@ -691,8 +733,9 @@ function evaluateDealSearchDecision(
 
   const shouldQuickSearch =
     quickSearchExpectedValue > 4 &&
-    (expectedValue < 12 || inputs.searchHours > 0.5);
-  const shouldKeepSearching = expectedValue >= 12 && inputs.searchHours <= 0.75;
+    (expectedValue < 12 || inputs.searchHours > 0.5 || inputs.searchHours === 0);
+  const shouldKeepSearching =
+    expectedValue >= 12 && inputs.searchHours > 0 && inputs.searchHours <= 0.75;
 
   const recommendation = shouldKeepSearching
     ? "Keep searching a bit longer"

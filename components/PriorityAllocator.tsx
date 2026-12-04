@@ -40,10 +40,10 @@ export function PriorityAllocator({
     <div className="space-y-4 rounded-[24px] border border-line bg-white/78 p-4 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-ink">Allocate 5 reclaimed hours</p>
+          <p className="text-sm font-semibold text-ink">Divide 5 shares across your priorities</p>
           <p className="text-sm leading-6 text-ink/62">
-            Spread your hours across the kinds of time you most want back. Most
-            people only need to pick two or three categories.
+            Shares set the proportions, not the hours. Your actual time saved is
+            split in these proportions. Most people only need two or three categories.
           </p>
         </div>
         <div
@@ -53,7 +53,9 @@ export function PriorityAllocator({
               : "bg-sand text-ink/75"
           }`}
         >
-          {remaining === 0 ? "5 of 5 assigned" : `${remaining} hour${remaining === 1 ? "" : "s"} left`}
+          {remaining === 0
+            ? `${totalHours} of ${totalHours} shares assigned`
+            : `${remaining} share${remaining === 1 ? "" : "s"} left`}
         </div>
       </div>
 
@@ -70,7 +72,7 @@ export function PriorityAllocator({
           onClick={() => applyDistribution([0, 0, 0, 0, 0, 0, 0, 0])}
           className="rounded-full border border-line bg-white px-3 py-2 text-xs font-semibold text-ink/75 transition hover:bg-mist"
         >
-          Clear hours
+          Clear shares
         </button>
       </div>
 
@@ -99,7 +101,7 @@ export function PriorityAllocator({
                 <div>
                   <p className="text-sm font-semibold text-ink">{category}</p>
                   <p className="text-xs uppercase tracking-[0.16em] text-ink/42">
-                    {currentValue}h allocated
+                    {currentValue} share{currentValue === 1 ? "" : "s"}
                   </p>
                 </div>
 
@@ -109,7 +111,7 @@ export function PriorityAllocator({
                     onClick={() => setHours(category, Math.max(0, currentValue - 1))}
                     className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-lg text-ink transition hover:bg-sand disabled:cursor-not-allowed disabled:opacity-40"
                     disabled={currentValue === 0}
-                    aria-label={`Decrease hours for ${category}`}
+                    aria-label={`Remove a share from ${category}`}
                   >
                     -
                   </button>
@@ -123,7 +125,7 @@ export function PriorityAllocator({
                     }
                     className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-lg text-ink transition hover:bg-sand disabled:cursor-not-allowed disabled:opacity-40"
                     disabled={currentValue >= maxSelectable || allocated >= totalHours}
-                    aria-label={`Increase hours for ${category}`}
+                    aria-label={`Add a share to ${category}`}
                   >
                     +
                   </button>
