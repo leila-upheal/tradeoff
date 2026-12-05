@@ -6,9 +6,9 @@ type CardProps = ComponentPropsWithoutRef<"div"> & {
 };
 
 const toneClasses = {
-  default: "border-white/70 bg-white/78",
-  muted: "border-line/70 bg-mist/84",
-  accent: "border-accent/18 bg-accent-soft/58",
+  default: "",
+  muted: "!bg-mist",
+  accent: "!border-lavender-line !bg-lavender",
 };
 
 export function Card({

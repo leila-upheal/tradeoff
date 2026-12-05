@@ -44,14 +44,14 @@ export function FieldWrapper({
             </span>
           )}
           {optionalNote ? (
-            <span className="text-xs font-medium uppercase tracking-[0.14em] text-ink/60">
+            <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-body">
               {optionalNote}
             </span>
           ) : null}
         </div>
         <div id={hintId} className="space-y-1.5">
           {hint ? <p className="text-sm leading-6 text-ink/62">{hint}</p> : null}
-          {error ? <p className="text-sm leading-6 text-[#9b4a36]">{error}</p> : null}
+          {error ? <p className="text-sm leading-6 text-[#b42318]">{error}</p> : null}
         </div>
       </div>
       {children}

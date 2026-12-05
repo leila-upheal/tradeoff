@@ -180,7 +180,7 @@ export default function HomePage() {
         <Card className="overflow-hidden px-4 py-5 sm:px-7 sm:py-7 lg:px-10 lg:py-9">
           <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
             <div className="space-y-4">
-              <span className="inline-flex items-center rounded-full border border-accent/15 bg-accent-soft/75 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-accent-deep">
+              <span className="inline-flex items-center rounded-full border border-accent/15 bg-accent-soft/75 px-3 py-1 text-[13px] font-extrabold uppercase tracking-[0.06em] text-accent-deep">
                 Tradeoff
               </span>
 
@@ -198,9 +198,8 @@ export default function HomePage() {
             </div>
 
             <Card tone="muted" className="relative overflow-hidden p-4 sm:p-5">
-              <div className="pointer-events-none absolute -right-10 top-0 h-28 w-28 rounded-full bg-accent-soft/55 blur-2xl" />
-              <div className="space-y-3">
-                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent">
+                            <div className="space-y-3">
+                <p className="text-sm font-extrabold uppercase tracking-[0.06em] text-accent">
                   Why this exists
                 </p>
                 <p className="text-sm leading-7 text-ink/72 sm:text-base">
@@ -210,16 +209,16 @@ export default function HomePage() {
                   decide.
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-3xl border border-accent/10 bg-[linear-gradient(180deg,rgba(219,232,244,0.6),rgba(255,255,255,0.9))] p-4">
-                    <p className="text-xs uppercase tracking-[0.18em] text-ink/60">
+                  <div className="rounded-3xl border border-lavender-line bg-lavender p-4">
+                    <p className="text-[13px] uppercase font-bold tracking-[0.06em] text-body">
                       In the moment
                     </p>
                     <p className="mt-2 text-sm font-semibold text-ink">
                       Your own effort is easy to undercount
                     </p>
                   </div>
-                  <div className="rounded-3xl border border-[#88b8a4]/20 bg-[linear-gradient(180deg,rgba(223,239,232,0.82),rgba(255,255,255,0.94))] p-4">
-                    <p className="text-xs uppercase tracking-[0.18em] text-ink/60">
+                  <div className="rounded-3xl border border-[#f3dcea] bg-[#fdf0f7] p-4">
+                    <p className="text-[13px] uppercase font-bold tracking-[0.06em] text-body">
                       What this helps with
                     </p>
                     <p className="mt-2 text-sm font-semibold text-ink">
@@ -261,8 +260,8 @@ export default function HomePage() {
               description={currentMode?.description}
             />
 
-            <div className="mt-5 rounded-[24px] border border-line/80 bg-white/78 p-4 sm:p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/60">
+            <div className="mt-5 rounded-[16px] border border-line/80 bg-white/78 p-4 sm:p-5">
+              <p className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-body">
                 This mode compares
               </p>
               <p className="mt-3 text-sm leading-7 text-ink/68">
@@ -286,8 +285,8 @@ export default function HomePage() {
             onSelect={handlePresetChange}
           />
 
-          <div className="mt-5 rounded-[26px] border border-dashed border-line bg-mist/60 p-4 sm:p-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+          <div className="mt-5 rounded-[16px] border border-dashed border-line bg-mist/60 p-4 sm:p-5">
+            <p className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-accent">
               Selected preset
             </p>
             <h3 className="mt-2.5 font-display text-2xl text-ink">
@@ -309,8 +308,8 @@ export default function HomePage() {
             />
 
             <div className="mt-5 grid gap-4">
-              <div className="rounded-[22px] border border-line/80 bg-mist/55 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/60">
+              <div className="rounded-[16px] border border-line/80 bg-mist/55 p-4">
+                <p className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-body">
                   Assumption note
                 </p>
                 <p className="mt-2 text-sm leading-7 text-ink/68">
@@ -332,7 +331,7 @@ export default function HomePage() {
                 />
               )}
 
-              <div className="rounded-[22px] border border-dashed border-line bg-mist/65 p-4">
+              <div className="rounded-[16px] border border-dashed border-line bg-mist/65 p-4">
                 <p className="text-sm leading-7 text-ink/65">
                   Results update as you change the inputs.
                 </p>

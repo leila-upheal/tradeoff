@@ -30,7 +30,7 @@ export function DealSearchForm({
 
   return (
     <>
-      <div className="grid gap-4 rounded-[24px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
+      <div className="grid gap-4 rounded-[16px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
         <FieldWrapper
           label="Product price"
           hint="Use the current price you would pay if you stopped searching now."
@@ -68,7 +68,7 @@ export function DealSearchForm({
         </FieldWrapper>
       </div>
 
-      <div className="grid gap-4 rounded-[24px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
+      <div className="grid gap-4 rounded-[16px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
         <FieldWrapper
           label="Additional search time"
           hint="How much more time you expect to spend looking."
@@ -108,7 +108,7 @@ export function DealSearchForm({
         </FieldWrapper>
       </div>
 
-      <div className="grid gap-4 rounded-[24px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
+      <div className="grid gap-4 rounded-[16px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
         <FieldWrapper
           label="Urgency"
           hint="How costly it feels to delay the purchase."

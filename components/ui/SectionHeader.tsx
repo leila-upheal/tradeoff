@@ -16,7 +16,7 @@ export function SectionHeader({
   return (
     <div className={`flex flex-col gap-2 ${alignment}`.trim()}>
       {eyebrow ? (
-        <span className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+        <span className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-accent">
           {eyebrow}
         </span>
       ) : null}

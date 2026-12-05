@@ -36,7 +36,7 @@ function CopyLinkButton() {
       <button
         type="button"
         onClick={copy}
-        className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-accent-deep ring-1 ring-inset ring-accent/25 transition hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/25"
+        className="rounded-[10px] bg-white px-4 py-2 text-sm font-semibold text-accent-deep ring-1 ring-inset ring-accent/25 transition hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/25"
       >
         Copy link to this result
       </button>
@@ -56,7 +56,7 @@ function Breakdown({ result }: { result: DecisionResult }) {
 
   return (
     <details
-      className="group rounded-[22px] border border-white/70 bg-white/64 p-4 sm:p-5"
+      className="group rounded-[16px] border border-white/70 bg-white/64 p-4 sm:p-5"
       onToggle={(event) => {
         if ((event.target as HTMLDetailsElement).open) track("explain-opened");
       }}
@@ -77,12 +77,12 @@ function Breakdown({ result }: { result: DecisionResult }) {
               <th scope="row" className="py-2 pr-3 text-left font-normal text-ink/80">
                 {line.label}
                 {line.detail ? (
-                  <span className="block text-xs text-ink/60">{line.detail}</span>
+                  <span className="block text-xs text-muted">{line.detail}</span>
                 ) : null}
               </th>
               <td
                 className={`py-2 text-right font-semibold [font-variant-numeric:tabular-nums] ${
-                  line.value >= 0 ? "text-accent-deep" : "text-[#9b4a36]"
+                  line.value >= 0 ? "text-accent-deep" : "text-[#b42318]"
                 }`}
               >
                 {formatLineValue(line.value, breakdown.unit)}
@@ -102,11 +102,11 @@ function Breakdown({ result }: { result: DecisionResult }) {
         </tfoot>
       </table>
       {breakdown.zeroLines.length ? (
-        <p className="mt-3 text-xs leading-5 text-ink/60">
+        <p className="mt-3 text-xs leading-5 text-muted">
           No effect here: {breakdown.zeroLines.join(", ").toLowerCase()}.
         </p>
       ) : null}
-      <p className="mt-2 text-xs leading-5 text-ink/60">{breakdown.note}</p>
+      <p className="mt-2 text-xs leading-5 text-muted">{breakdown.note}</p>
     </details>
   );
 }
@@ -119,8 +119,8 @@ type ResultPanelProps = {
 function PendingState({ readiness }: { readiness: ResultReadiness }) {
   return (
     <div className="space-y-4">
-      <div className="rounded-[26px] border border-white/75 bg-white/84 p-5 sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+      <div className="rounded-[16px] border border-white/75 bg-white/84 p-5 sm:p-6">
+        <p className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-accent">
           Result pending
         </p>
         <h3 className="mt-3 font-display text-2xl text-ink">
@@ -132,8 +132,8 @@ function PendingState({ readiness }: { readiness: ResultReadiness }) {
         </p>
       </div>
 
-      <div className="rounded-[22px] border border-white/70 bg-white/70 p-4 sm:p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/60">
+      <div className="rounded-[16px] border border-white/70 bg-white/70 p-4 sm:p-5">
+        <p className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-body">
           What still needs attention
         </p>
         <ul className="mt-3 space-y-3 text-sm leading-7 text-ink/72">
@@ -143,7 +143,7 @@ function PendingState({ readiness }: { readiness: ResultReadiness }) {
                 className={`mt-1.5 flex h-5 w-5 items-center justify-center rounded-full ${
                   item.valid
                     ? "bg-accent-soft text-accent-deep"
-                    : "bg-sand text-ink/60"
+                    : "bg-sand text-muted"
                 }`}
               >
                 {item.valid ? <CheckIcon /> : <HourglassIcon />}
@@ -160,17 +160,17 @@ function PendingState({ readiness }: { readiness: ResultReadiness }) {
 function ReadyState({ result }: { result: DecisionResult }) {
   return (
     <div className="space-y-4">
-      <div className="rounded-[26px] border border-white/80 bg-white/88 p-5 sm:p-6">
+      <div className="rounded-[16px] border border-white/80 bg-white/88 p-5 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+            <p className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-accent">
               Best current read
             </p>
             <h3 className="mt-3 font-display text-2xl text-ink sm:text-[2rem]">
               {result.recommendation}
             </h3>
           </div>
-          <div className="inline-flex rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-accent-deep">
+          <div className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-accent-soft px-3 py-1 text-[13px] font-extrabold uppercase tracking-[0.06em] text-accent-deep">
             {result.confidence} confidence
           </div>
         </div>
@@ -180,8 +180,8 @@ function ReadyState({ result }: { result: DecisionResult }) {
         </p>
 
         {result.insightSummary ? (
-          <div className="mt-4 rounded-[20px] border border-accent/12 bg-accent-soft/55 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-deep/80">
+          <div className="mt-4 rounded-[16px] border border-accent/12 bg-accent-soft/55 px-4 py-3">
+            <p className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-accent-deep/80">
               Insight
             </p>
             <p className="mt-1.5 text-sm leading-6 text-ink/72">
@@ -194,8 +194,8 @@ function ReadyState({ result }: { result: DecisionResult }) {
       <CopyLinkButton />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <div className="rounded-[22px] bg-white/72 p-4">
-          <p className="text-xs uppercase tracking-[0.16em] text-ink/60">
+        <div className="rounded-[16px] bg-white/72 p-4">
+          <p className="text-[13px] uppercase font-bold tracking-[0.06em] text-body">
             {result.netMoneyEstimate.label}
           </p>
           <p className="mt-2 text-lg font-semibold text-ink">
@@ -206,8 +206,8 @@ function ReadyState({ result }: { result: DecisionResult }) {
           </p>
         </div>
 
-        <div className="rounded-[22px] bg-white/72 p-4">
-          <p className="text-xs uppercase tracking-[0.16em] text-ink/60">
+        <div className="rounded-[16px] bg-white/72 p-4">
+          <p className="text-[13px] uppercase font-bold tracking-[0.06em] text-body">
             {result.netTimeEstimate.label}
           </p>
           <p className="mt-2 text-lg font-semibold text-ink">
@@ -218,8 +218,8 @@ function ReadyState({ result }: { result: DecisionResult }) {
           </p>
         </div>
 
-        <div className="rounded-[22px] bg-white/72 p-4 sm:col-span-2 xl:col-span-1">
-          <p className="text-xs uppercase tracking-[0.16em] text-ink/60">
+        <div className="rounded-[16px] bg-white/72 p-4 sm:col-span-2 xl:col-span-1">
+          <p className="text-[13px] uppercase font-bold tracking-[0.06em] text-body">
             What this time could go toward
           </p>
           <p className="mt-2 text-sm leading-6 text-ink/72">
@@ -233,9 +233,9 @@ function ReadyState({ result }: { result: DecisionResult }) {
           {result.lenses.map((lens) => (
             <div
               key={lens.label}
-              className="rounded-[22px] border border-white/70 bg-white/64 p-4"
+              className="rounded-[16px] border border-white/70 bg-white/64 p-4"
             >
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/60">
+              <p className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-body">
                 {lens.label}
               </p>
               <p className="mt-2 text-sm leading-6 text-ink/68">
@@ -246,13 +246,13 @@ function ReadyState({ result }: { result: DecisionResult }) {
         </div>
       ) : null}
 
-      <div className="rounded-[22px] border border-white/70 bg-white/64 p-4 sm:p-5">
+      <div className="rounded-[16px] border border-white/70 bg-white/64 p-4 sm:p-5">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-soft text-accent-deep">
             <ArrowTrendIcon />
           </span>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/60">
+            <p className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-body">
               Why
             </p>
             <p className="text-sm text-ink/62">
@@ -272,8 +272,8 @@ function ReadyState({ result }: { result: DecisionResult }) {
       </div>
 
       {result.flipPoints.length ? (
-        <div className="rounded-[22px] border border-accent/15 bg-white/75 p-4 sm:p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent-deep">
+        <div className="rounded-[16px] border border-accent/15 bg-white/75 p-4 sm:p-5">
+          <p className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-accent-deep">
             What would change this
           </p>
           <ul className="mt-3 space-y-2 text-sm leading-6 text-ink/75">
@@ -290,8 +290,8 @@ function ReadyState({ result }: { result: DecisionResult }) {
       <Breakdown result={result} />
 
       {result.stoppingRule ? (
-        <div className="rounded-[22px] border border-line bg-white/70 p-4 sm:p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/60">
+        <div className="rounded-[16px] border border-line bg-white/70 p-4 sm:p-5">
+          <p className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-body">
             Stopping rule
           </p>
           <p className="mt-3 text-sm leading-7 text-ink/72">
@@ -301,8 +301,8 @@ function ReadyState({ result }: { result: DecisionResult }) {
       ) : null}
 
       {result.sensitivityNote ? (
-        <div className="rounded-[22px] border border-line bg-white/70 p-4 sm:p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/60">
+        <div className="rounded-[16px] border border-line bg-white/70 p-4 sm:p-5">
+          <p className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-body">
             Sensitivity and assumptions
           </p>
           <p className="mt-3 text-sm leading-7 text-ink/72">
@@ -310,8 +310,8 @@ function ReadyState({ result }: { result: DecisionResult }) {
           </p>
         </div>
       ) : (
-        <div className="rounded-[22px] border border-line/70 bg-white/55 p-4 sm:p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/60">
+        <div className="rounded-[16px] border border-line/70 bg-white/55 p-4 sm:p-5">
+          <p className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-body">
             Assumptions
           </p>
           <p className="mt-3 text-sm leading-7 text-ink/66">

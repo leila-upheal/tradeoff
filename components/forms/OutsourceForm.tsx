@@ -25,7 +25,7 @@ export function OutsourceForm({
 
   return (
     <>
-      <div className="grid gap-4 rounded-[24px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
+      <div className="grid gap-4 rounded-[16px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
         <FieldWrapper
           label="Estimated time to do it yourself"
           hint="Use your own real-world estimate, not the ideal version."
@@ -63,7 +63,7 @@ export function OutsourceForm({
         </FieldWrapper>
       </div>
 
-      <div className="grid gap-4 rounded-[24px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
+      <div className="grid gap-4 rounded-[16px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
         <FieldWrapper
           label="How often does this happen?"
           hint="Recurring tasks justify more setup than one-off tasks."
@@ -95,7 +95,7 @@ export function OutsourceForm({
         </FieldWrapper>
       </div>
 
-      <div className="grid gap-4 rounded-[24px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
+      <div className="grid gap-4 rounded-[16px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
         <FieldWrapper
           label="Trust, privacy, or access barrier"
           hint="For example: letting someone into your home or handing over account access."
@@ -127,7 +127,7 @@ export function OutsourceForm({
         </FieldWrapper>
       </div>
 
-      <div className="grid gap-4 rounded-[24px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
+      <div className="grid gap-4 rounded-[16px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
         <FieldWrapper
           label="How much personal value does doing it yourself have?"
           hint="Treat active recovery and satisfaction as valid value, not just a cost."
@@ -160,7 +160,7 @@ export function OutsourceForm({
         </FieldWrapper>
       </div>
 
-      <div className="grid gap-4 rounded-[24px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
+      <div className="grid gap-4 rounded-[16px] border border-line/70 bg-white/58 p-4 sm:grid-cols-2 sm:p-5">
         <FieldWrapper
           label="Is paying for this realistic right now?"
           hint="Separate worth it from what your budget can comfortably absorb."

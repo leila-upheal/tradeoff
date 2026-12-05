@@ -25,10 +25,10 @@ export function ScenarioSelector({ mode, activePreset, onSelect }: ScenarioSelec
             type="button"
             aria-pressed={isActive}
             onClick={() => onSelect(option.id)}
-            className={`rounded-[22px] border p-4 text-left transition duration-200 focus-visible:outline-none focus-visible:ring-4 ${
+            className={`rounded-[18px] border p-4 text-left transition duration-200 focus-visible:outline-none focus-visible:ring-4 ${
               isActive
-                ? "border-accent/25 bg-accent-soft/85 shadow-soft focus-visible:ring-accent/20"
-                : "border-line bg-white/60 hover:bg-white/85 focus-visible:ring-ink/10"
+                ? "border-accent bg-accent-soft ring-1 ring-accent focus-visible:ring-4 focus-visible:ring-accent/25"
+                : "border-line bg-white hover:border-accent/40 hover:bg-[#faf8ff] focus-visible:ring-accent/15"
             }`}
           >
             <div className="space-y-2">

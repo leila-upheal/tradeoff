@@ -45,9 +45,9 @@ export function NumericField({
         onChange={(event) =>
           onChange(event.target.value.trim() === "" ? Number.NaN : Number(event.target.value))
         }
-        className={`w-full appearance-none rounded-[20px] border bg-white/92 py-3.5 text-base text-ink outline-none transition [font-variant-numeric:tabular-nums] placeholder:text-ink/40 focus:ring-4 ${
+        className={`w-full appearance-none rounded-[10px] border bg-white py-3.5 text-base text-ink outline-none transition [font-variant-numeric:tabular-nums] placeholder:text-ink/40 focus:ring-4 ${
           invalid
-            ? "border-[#d08a78] focus:border-[#c06f57] focus:ring-[#c06f57]/10"
+            ? "border-[#fda29b] focus:border-[#f04438] focus:ring-[#f04438]/10"
             : "border-line focus:border-accent/35 focus:ring-accent/10"
         } ${
           prefix ? "pl-9" : "pl-4"

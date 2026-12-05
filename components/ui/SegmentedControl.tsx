@@ -29,17 +29,17 @@ export function SegmentedControl<T extends string>({
             type="button"
             aria-pressed={isActive}
             onClick={() => onChange(option.value)}
-            className={`min-h-[4.75rem] min-w-[8.5rem] flex-1 rounded-[24px] border px-4 py-4 text-left transition duration-200 focus-visible:outline-none focus-visible:ring-4 ${
+            className={`min-h-[4.75rem] min-w-[8.5rem] flex-1 rounded-[16px] border px-4 py-4 text-left transition duration-200 focus-visible:outline-none focus-visible:ring-4 ${
               isActive
-                ? "border-accent/30 bg-accent-deep text-white shadow-soft focus-visible:ring-accent/25"
-                : "border-line bg-white/76 text-ink hover:border-accent/25 hover:bg-[#fff8f4] focus-visible:ring-ink/10"
+                ? "border-accent bg-accent-soft text-ink ring-1 ring-accent focus-visible:ring-4 focus-visible:ring-accent/25"
+                : "border-line bg-white text-ink hover:border-accent/40 hover:bg-[#faf8ff] focus-visible:ring-accent/15"
             }`}
           >
             <div className="flex h-full items-center gap-3">
               {option.icon ? (
                 <span
                   className={`mt-0.5 flex h-10 w-10 items-center justify-center rounded-2xl ${
-                    isActive ? "bg-white/14" : "bg-accent-soft/70 text-accent-deep"
+                    isActive ? "bg-white text-accent-deep" : "bg-accent-soft text-accent-deep"
                   }`}
                 >
                   {option.icon}
@@ -50,7 +50,7 @@ export function SegmentedControl<T extends string>({
                 {option.description ? (
                   <p
                     className={`text-sm leading-6 ${
-                      isActive ? "text-white/78" : "text-ink/68"
+                      isActive ? "text-ink/70" : "text-ink/68"
                     }`}
                   >
                     {option.description}

@@ -31,10 +31,10 @@ export function MobileResultBar({ targetId, recommendation }: MobileResultBarPro
         onClick={() =>
           document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" })
         }
-        className="flex w-full items-center justify-between gap-3 rounded-[22px] bg-accent-deep px-5 py-3.5 text-left text-white shadow-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/30"
+        className="flex w-full items-center justify-between gap-3 rounded-[14px] bg-accent px-5 py-3.5 text-left text-white shadow-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/30"
       >
         <span className="min-w-0">
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-white/75">
+          <span className="block text-[11px] font-extrabold uppercase tracking-[0.06em] text-white/75">
             {recommendation ? "Current read" : "Result"}
           </span>
           <span className="block truncate text-sm font-semibold">

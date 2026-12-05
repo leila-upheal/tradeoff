@@ -20,6 +20,10 @@ It weighs money, time, hassle, and personal fit, then shows what the time involv
 - **Shareable results:** answers live in the page link and on your device, so a reload or a shared link restores them.
 - **Private by design:** nothing you enter is sent to a server. Optional analytics count visits only (see below).
 
+## Design
+
+Visual style follows Upheal's V5 design tokens (violet accent, Overused Grotesk headings, Manrope body, 1px-border cards), without Upheal branding: Tradeoff is a personal project. Both fonts are SIL Open Font License and self-hosted in `app/fonts/` with their licenses.
+
 ## Run locally
 
 ```bash

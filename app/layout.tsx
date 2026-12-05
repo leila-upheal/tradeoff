@@ -1,9 +1,27 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import Script from "next/script";
 
 import { ANALYTICS_ENABLED, GOATCOUNTER_CODE } from "@/lib/analytics";
 
 import "./globals.css";
+
+// Upheal V5 type: Overused Grotesk (headings) and Manrope (body), both SIL OFL, self-hosted.
+const grotesk = localFont({
+  src: "./fonts/OverusedGrotesk-Medium.woff2",
+  weight: "500",
+  variable: "--font-display",
+  display: "swap",
+  fallback: ["Helvetica Neue", "Arial", "sans-serif"],
+});
+
+const manrope = localFont({
+  src: "./fonts/Manrope-Variable.woff2",
+  weight: "200 800",
+  variable: "--font-sans",
+  display: "swap",
+  fallback: ["Segoe UI", "Helvetica Neue", "Arial", "sans-serif"],
+});
 
 const SITE_URL = "https://leila-upheal.github.io/tradeoff/";
 const TITLE = "Tradeoff | Time, Money, and What Matters";
@@ -39,7 +57,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#eef3f7",
+  themeColor: "#f7f3ff",
 };
 
 export default function RootLayout({
@@ -48,8 +66,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="bg-canvas text-ink antialiased">
+    <html lang="en" className={`${grotesk.variable} ${manrope.variable}`}>
+      <body className="bg-canvas font-sans text-ink antialiased">
         {children}
         {ANALYTICS_ENABLED ? (
           <>

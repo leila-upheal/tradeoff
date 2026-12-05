@@ -4,8 +4,6 @@
 
 :root {
   color-scheme: light;
-  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-  --font-sans: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 
 * {
@@ -19,16 +17,11 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 14% 12%, rgba(255, 255, 255, 0.95), transparent 22%),
-    radial-gradient(circle at 90% 10%, rgba(95, 146, 197, 0.18), transparent 22%),
-    radial-gradient(circle at 10% 88%, rgba(136, 184, 164, 0.14), transparent 24%),
-    radial-gradient(circle at 78% 78%, rgba(182, 194, 232, 0.16), transparent 18%),
-    linear-gradient(180deg, #f6f9fb 0%, #eef3f7 46%, #e8eef4 100%);
+  background: linear-gradient(180deg, #f7f3ff 0%, #ffffff 520px, #ffffff 100%);
 }
 
 ::selection {
-  background: rgba(47, 93, 140, 0.18);
+  background: rgba(105, 39, 240, 0.16);
 }
 
 @layer base {
@@ -37,6 +30,11 @@ body {
   h3,
   h4 {
     text-wrap: balance;
+  }
+
+  .font-display {
+    font-weight: 500;
+    letter-spacing: -0.02em;
   }
 
   p {
@@ -53,7 +51,7 @@ body {
 
 @layer components {
   .panel-surface {
-    @apply rounded-[28px] border border-white/80 bg-white/95 shadow-soft backdrop-blur;
+    @apply rounded-[16px] border border-[#eaecf0] bg-white;
   }
 }
 
@@ -64,8 +62,8 @@ body {
   width: 24px;
   border-radius: 9999px;
   background: #ffffff;
-  border: 2px solid #2f5d8c;
-  box-shadow: 0 8px 20px rgba(30, 45, 73, 0.18);
+  border: 2px solid #6927f0;
+  box-shadow: 0 8px 20px rgba(17, 24, 39, 0.18);
 }
 
 .slider-thumb::-moz-range-thumb {
@@ -73,8 +71,8 @@ body {
   width: 24px;
   border-radius: 9999px;
   background: #ffffff;
-  border: 2px solid #2f5d8c;
-  box-shadow: 0 8px 20px rgba(30, 45, 73, 0.18);
+  border: 2px solid #6927f0;
+  box-shadow: 0 8px 20px rgba(17, 24, 39, 0.18);
 }
 
 @page {
@@ -83,6 +81,7 @@ body {
 }
 
 @media print {
+  .rounded-\[16px\] { break-inside: avoid; }
   html {
     scroll-behavior: auto;
   }

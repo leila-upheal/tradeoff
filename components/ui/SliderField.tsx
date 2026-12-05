@@ -50,7 +50,7 @@ export function SliderField({
       />
 
       {minLabel || maxLabel ? (
-        <div className="flex items-center justify-between text-xs font-medium uppercase tracking-[0.14em] text-ink/60">
+        <div className="flex items-center justify-between text-[13px] font-medium uppercase tracking-[0.06em] text-body">
           <span>{minLabel}</span>
           <span>{maxLabel}</span>
         </div>
