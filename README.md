@@ -1,190 +1,75 @@
 # Tradeoff
 
-Tradeoff is a mobile-first decision tool for working professionals. It helps answer two common questions:
+**Live:** https://leila-upheal.github.io/tradeoff/
+
+Tradeoff is a mobile-first decision tool for two everyday questions:
 
 - Should I do this myself or outsource it?
-- Should I keep searching for a better deal or stop?
+- Should I keep searching for a better deal, or stop?
 
-The product is intentionally not a spreadsheet. It combines money, time, hassle, enjoyment, identity fit, and the user’s stated life priorities into a structured estimate that makes tradeoffs visible.
+It weighs money, time, hassle, and personal fit, then shows what the time involved could go toward instead (kids, rest, hobbies, and so on). It is a framing tool, not a financial model.
 
-## What The Product Does
+![Tradeoff demo](docs/demo.gif)
 
-Tradeoff helps users compare:
+## Features
 
-- Direct financial cost
-- Time cost based on a user-entered hourly value
-- Friction such as coordination or urgency
-- Personal fit, like whether they would miss doing the task themselves
-- Opportunity cost, translated into what that time could become instead
+- **Recommendation with reasons:** a plain-language read, confidence level, and rationale.
+- **How we got this:** every factor's contribution to the score, adding up to the total.
+- **What would change this:** the nearest quote, task length, savings, or hourly value at which the recommendation flips.
+- **Priority split:** your real time saved (or spent), divided across your priorities in 5-minute steps that always add up.
+- **Shareable results:** answers live in the page link and on your device, so a reload or a shared link restores them.
+- **Private by design:** nothing you enter is sent to a server. Optional analytics count visits only (see below).
 
-The app currently supports preset scenarios for:
-
-- House cleaning
-- Lawn care
-- Grocery shopping vs delivery
-- Laundry
-- Shopping for a deal on a product
-
-## App Structure
-
-The codebase stays intentionally small and flat.
-
-```text
-app/
-  layout.tsx           App shell and metadata
-  page.tsx             Top-level page composition
-  globals.css          Global styles and shared UI polish
-
-components/
-  icons.tsx            Shared inline icons
-  PriorityAllocator.tsx
-  ResultPanel.tsx      Results UI and pending state
-  ScenarioSelector.tsx
-  forms/
-    DealSearchForm.tsx
-    OutsourceForm.tsx
-  ui/
-    Button.tsx
-    Card.tsx
-    FieldWrapper.tsx
-    NumericField.tsx
-    SectionHeader.tsx
-    SegmentedControl.tsx
-    SliderField.tsx
-
-lib/
-  constants.ts         Mode and preset labels
-  decision-engine.ts   Deterministic scoring logic
-  decision-types.ts    Result object types
-  form-types.ts        Form models and enums
-  presets.ts           Scenario defaults
-  types.ts             Shared app-level types
-  validation.ts        Input validation and result readiness helpers
-```
-
-## How To Run Locally
-
-1. Install dependencies:
+## Run locally
 
 ```bash
 npm install
+npm run dev        # http://localhost:3000
+npm run check      # lint, typecheck, tests
 ```
 
-2. Start the dev server:
+## Project structure
 
-```bash
-npm run dev
+```text
+app/                 Page, layout, metadata, link-preview images
+components/          UI (forms, result panel, priority allocator, mobile result bar)
+lib/engine/          Decision engine
+  constants.ts       Every score, weight, and threshold (tune here)
+  outsource.ts       Do it myself vs outsource
+  deal-search.ts     Keep searching vs stop
+  allocation.ts      Splitting time across priorities
+  flip.ts            "What would change this" search
+  format.ts          Money and time formatting
+lib/presets.ts       Scenario defaults, per mode
+lib/url-state.ts     Encoding and validating answers in the link and storage
+lib/validation.ts    Input limits and result readiness
+tests/               Vitest suite
+scripts/             Bundle size budget check
 ```
 
-3. Open [http://localhost:3000](http://localhost:3000)
+## How the decision logic works
+
+The engine is plain TypeScript heuristics: no AI and no external APIs. All weights are in `lib/engine/constants.ts`.
+
+**Do it myself or outsource.** The time you'd get back is your DIY time minus handoff time (setup, messaging, follow-up). A practical score adds points for task size, frequency, usable time, price per hour saved, budget, trust, quality risk, personal value, and handoff hassle. Hard stops come first and override the score: almost no time back, an unrealistic budget, or high trust or quality risk. Then the score and mixed signals pick between outsource, trial, split, keep, or redesign options.
+
+**Keep searching or stop.** Net value = likely savings (discounted for longer searches) − your search time × hourly value − cost of waiting ± enjoyment of the hunt. Positive values on short searches mean keep going. Otherwise it suggests a quick capped search, or stopping.
 
 ## Deployment
 
-This app is ready for static frontend deployment on Vercel or any standard Next.js hosting setup.
+Every push to `main` runs lint, typecheck, tests, the build, and a bundle size budget (130 kB gzipped). It only deploys to GitHub Pages if all of them pass. Pull requests run the same checks without deploying.
 
-- No database required
-- No authentication required
-- No external APIs required
-- No environment variables required
+### Analytics (optional)
 
-### Vercel
+Analytics stay off until you add a GoatCounter site code:
 
-1. Push the repo to GitHub, GitLab, or Bitbucket
-2. Import the repository into Vercel
-3. Use the default Next.js build settings
-4. Deploy
+1. Create a free site at [goatcounter.com](https://www.goatcounter.com). The code is the subdomain, e.g. `tradeoff` for `tradeoff.goatcounter.com`.
+2. In this repo, open Settings → Secrets and variables → Actions → Variables, and add `GOATCOUNTER_CODE`.
+3. Re-run the deploy workflow.
 
-## How The Decision Logic Works
+Only the page path and named events are counted (`mode-*`, `preset-*`, `edited-inputs`, `explain-opened`, `copy-link`, `opened-shared-link`). The query string that holds answers is stripped before counting.
 
-The app uses explicit TypeScript heuristics. There is no AI scoring and no external API dependency.
+## Limitations
 
-### Mode 1: Do It Yourself Or Outsource
-
-The engine considers:
-
-- `DIY time cost = diyHours * hourlyTimeValue`
-- `Outsource cost = outsourceCost + coordination friction cost`
-- Professional speed as a modest turnaround bonus
-- Preference adjustments for:
-  - whether the user dislikes the task
-  - whether they would miss doing it
-  - whether it feels identity-relevant
-
-The recommendation leans toward outsourcing when the user’s time cost clearly exceeds outsourcing plus friction, especially when the task is low-identity or disliked.
-
-### Mode 2: Keep Searching Or Stop
-
-The engine considers:
-
-- `expected value = adjusted likely savings - time cost - delay cost + enjoyment adjustment`
-- diminishing returns as search time rises
-- urgency as a delay penalty
-- enjoyment of deal-hunting as a small adjustment only
-
-It is designed to often recommend:
-
-- stopping
-- or doing a short search, then stopping
-
-instead of encouraging open-ended optimization.
-
-### Opportunity Cost Layer
-
-Users divide 5 shares across priority categories. The engine splits the actual saved or spent time in those proportions (in 5-minute steps that always add up to the total) to translate it into a human-readable summary, such as what that time could go toward instead.
-
-## Where To Tweak Presets And Assumptions
-
-### Preset scenario defaults
-
-Edit:
-
-- `lib/presets.ts`
-
-This file controls:
-
-- default form values by preset
-- default priority splits
-- initial assumptions for each mode
-
-### Result wording and scoring heuristics
-
-Edit:
-
-- `lib/decision-engine.ts`
-
-This file controls:
-
-- coordination friction weights
-- urgency weights
-- identity and enjoyment adjustments
-- diminishing returns for continued search
-- result summaries, rationale bullets, and stopping-rule copy
-
-### Labels and selectable options
-
-Edit:
-
-- `lib/constants.ts`
-- `lib/form-types.ts`
-
-## Current Limitations
-
-- No persistence yet; state is local to the page session
-- No charts or history view
-- No sensitivity simulation beyond lightweight close-call notes
-- Presets are static and do not adapt from prior behavior
-- The app is a framing tool, not a precise forecast or financial model
-
-## Design Notes
-
-The UI aims to feel calm, premium, and high-trust:
-
-- mobile-first layout
-- minimal visual noise
-- short helper text instead of dense explanations
-- explicit assumptions instead of black-box recommendations
-
-The main goal is not perfect prediction. It is helping a user see the trade they are making before they drift into a default choice.
-# tradeoff
-# tradeoff
-# tradeoff
+- Presets are static, and the thresholds are hand-tuned, not fitted to data.
+- The app frames a decision; it doesn't predict outcomes.

@@ -3,6 +3,7 @@ import type {
   OutsourceFormState,
   PriorityAllocation,
 } from "@/lib/form-types";
+import { NUMERIC_LIMITS, type NumericFieldKey } from "@/lib/limits";
 
 export type ReadinessCheck = {
   label: string;
@@ -22,7 +23,7 @@ export function isNonNegativeNumber(value: number) {
   return Number.isFinite(value) && value >= 0;
 }
 
-export function getNumericError(value: number, label: string) {
+export function getNumericError(value: number, label: string, max?: number) {
   if (!Number.isFinite(value)) {
     return `${label} needs a number.`;
   }
@@ -31,7 +32,15 @@ export function getNumericError(value: number, label: string) {
     return `${label} can't be negative.`;
   }
 
+  if (max !== undefined && value > max) {
+    return `${label} looks too high. The most this accepts is ${max.toLocaleString("en-US")}.`;
+  }
+
   return undefined;
+}
+
+export function isWithinLimit(value: number, key: NumericFieldKey) {
+  return isNonNegativeNumber(value) && value <= NUMERIC_LIMITS[key];
 }
 
 export function getPriorityAllocationError(totalShares: number, targetShares = 5) {
@@ -61,8 +70,8 @@ export function getResultReadiness(
 
   if (formState.mode === "outsource") {
     const hasCoreInputs =
-      isNonNegativeNumber(formState.diyHours) &&
-      isNonNegativeNumber(formState.outsourceCost);
+      isWithinLimit(formState.diyHours, "diyHours") &&
+      isWithinLimit(formState.outsourceCost, "outsourceCost");
 
     return {
       isReady: sharedChecks.every((item) => item.valid) && hasCoreInputs,
@@ -77,10 +86,10 @@ export function getResultReadiness(
   }
 
   const hasCoreInputs =
-    isNonNegativeNumber(formState.productPrice) &&
-    isNonNegativeNumber(formState.likelySavings) &&
-    isNonNegativeNumber(formState.searchHours) &&
-    isNonNegativeNumber(formState.hourlyTimeValue) &&
+    isWithinLimit(formState.productPrice, "productPrice") &&
+    isWithinLimit(formState.likelySavings, "likelySavings") &&
+    isWithinLimit(formState.searchHours, "searchHours") &&
+    isWithinLimit(formState.hourlyTimeValue, "hourlyTimeValue") &&
     !getSavingsVsPriceError(formState.likelySavings, formState.productPrice);
 
   return {

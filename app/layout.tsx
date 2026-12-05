@@ -1,12 +1,22 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import Script from "next/script";
+
+import { ANALYTICS_ENABLED, GOATCOUNTER_CODE } from "@/lib/analytics";
 
 import "./globals.css";
 
+const SITE_URL = "https://leila-upheal.github.io/tradeoff/";
+const TITLE = "Tradeoff | Time, Money, and What Matters";
+const DESCRIPTION =
+  "A calm decision tool for weighing time, money, and friction, and seeing what reclaimed time could go toward instead.";
+
 export const metadata: Metadata = {
-  title: "Tradeoff | Time, Money, and What Matters",
-  description:
-    "Tradeoff is a calm decision tool that helps working professionals weigh time, money, friction, and what reclaimed time could become.",
+  // Origin only: Next adds the /tradeoff base path to image URLs itself.
+  metadataBase: new URL("https://leila-upheal.github.io"),
+  title: TITLE,
+  description: DESCRIPTION,
   applicationName: "Tradeoff",
+  alternates: { canonical: SITE_URL },
   keywords: [
     "decision tool",
     "outsource or do it yourself",
@@ -14,6 +24,22 @@ export const metadata: Metadata = {
     "deal search",
     "time vs money",
   ],
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: "Tradeoff",
+    title: "Tradeoff: decide whether the savings are worth your time",
+    description: DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Tradeoff: decide whether the savings are worth your time",
+    description: DESCRIPTION,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#eef3f7",
 };
 
 export default function RootLayout({
@@ -23,7 +49,22 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="bg-canvas text-ink antialiased">{children}</body>
+      <body className="bg-canvas text-ink antialiased">
+        {children}
+        {ANALYTICS_ENABLED ? (
+          <>
+            {/* Count the page path only. The query string holds the user's answers. */}
+            <Script id="goatcounter-config" strategy="afterInteractive">
+              {`window.goatcounter = Object.assign(window.goatcounter || {}, { path: function (p) { return p.split("?")[0]; } });`}
+            </Script>
+            <Script
+              src="https://gc.zgo.at/count.js"
+              data-goatcounter={`https://${GOATCOUNTER_CODE}.goatcounter.com/count`}
+              strategy="afterInteractive"
+            />
+          </>
+        ) : null}
+      </body>
     </html>
   );
 }

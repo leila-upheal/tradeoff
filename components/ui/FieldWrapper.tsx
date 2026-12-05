@@ -44,7 +44,7 @@ export function FieldWrapper({
             </span>
           )}
           {optionalNote ? (
-            <span className="text-xs font-medium uppercase tracking-[0.14em] text-ink/40">
+            <span className="text-xs font-medium uppercase tracking-[0.14em] text-ink/60">
               {optionalNote}
             </span>
           ) : null}

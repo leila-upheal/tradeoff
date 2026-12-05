@@ -1,24 +1,29 @@
-import { PRESET_OPTIONS } from "@/lib/constants";
-import type { PresetId } from "@/lib/types";
+import { getPresetsForMode } from "@/lib/constants";
+import type { DecisionMode, PresetId } from "@/lib/types";
 
 type ScenarioSelectorProps = {
+  mode: DecisionMode;
   activePreset: PresetId;
   onSelect: (presetId: PresetId) => void;
 };
 
-export function ScenarioSelector({
-  activePreset,
-  onSelect,
-}: ScenarioSelectorProps) {
+export function ScenarioSelector({ mode, activePreset, onSelect }: ScenarioSelectorProps) {
+  const presets = getPresetsForMode(mode);
+
   return (
-    <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-      {PRESET_OPTIONS.map((option) => {
+    <div
+      role="group"
+      aria-label="Scenarios"
+      className={`mt-5 grid gap-3 sm:grid-cols-2 ${presets.length >= 4 ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}
+    >
+      {presets.map((option) => {
         const isActive = option.id === activePreset;
 
         return (
           <button
             key={option.id}
             type="button"
+            aria-pressed={isActive}
             onClick={() => onSelect(option.id)}
             className={`rounded-[22px] border p-4 text-left transition duration-200 focus-visible:outline-none focus-visible:ring-4 ${
               isActive
@@ -28,7 +33,7 @@ export function ScenarioSelector({
           >
             <div className="space-y-2">
               <p className="text-sm font-semibold text-ink">{option.label}</p>
-              <p className="text-sm leading-6 text-ink/63">{option.summary}</p>
+              <p className="text-sm leading-6 text-ink/65">{option.summary}</p>
             </div>
           </button>
         );

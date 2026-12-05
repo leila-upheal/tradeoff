@@ -29,7 +29,7 @@ export function NumericField({
   return (
     <div className="relative">
       {prefix ? (
-        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-ink/45">
+        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-ink/70">
           {prefix}
         </span>
       ) : null}
@@ -45,7 +45,7 @@ export function NumericField({
         onChange={(event) =>
           onChange(event.target.value.trim() === "" ? Number.NaN : Number(event.target.value))
         }
-        className={`w-full appearance-none rounded-[20px] border bg-white/92 py-3.5 text-base text-ink outline-none transition [font-variant-numeric:tabular-nums] placeholder:text-ink/30 focus:ring-4 ${
+        className={`w-full appearance-none rounded-[20px] border bg-white/92 py-3.5 text-base text-ink outline-none transition [font-variant-numeric:tabular-nums] placeholder:text-ink/40 focus:ring-4 ${
           invalid
             ? "border-[#d08a78] focus:border-[#c06f57] focus:ring-[#c06f57]/10"
             : "border-line focus:border-accent/35 focus:ring-accent/10"
@@ -56,7 +56,7 @@ export function NumericField({
       />
 
       {suffix ? (
-        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-ink/45">
+        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-ink/70">
           {suffix}
         </span>
       ) : null}

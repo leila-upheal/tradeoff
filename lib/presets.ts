@@ -4,7 +4,7 @@ import type {
   OutsourceFormState,
   PriorityAllocation,
 } from "@/lib/form-types";
-import type { PresetId } from "@/lib/types";
+import type { DealPresetId, OutsourcePresetId } from "@/lib/types";
 
 const DEFAULT_PRIORITY_SPLIT: PriorityAllocation = {
   "Kids / family": 1,
@@ -17,7 +17,7 @@ const DEFAULT_PRIORITY_SPLIT: PriorityAllocation = {
   "General life admin": 0,
 };
 
-const PRESET_PRIORITY_SPLITS: Record<PresetId, PriorityAllocation> = {
+const PRESET_PRIORITY_SPLITS: Record<OutsourcePresetId | DealPresetId, PriorityAllocation> = {
   "house-cleaning": {
     "Kids / family": 2,
     "Partner / relationships": 1,
@@ -68,9 +68,29 @@ const PRESET_PRIORITY_SPLITS: Record<PresetId, PriorityAllocation> = {
     "Hobbies / creativity": 1,
     "General life admin": 0,
   },
+  appliance: {
+    "Kids / family": 2,
+    "Partner / relationships": 1,
+    "Exercise / health": 0,
+    "Rest / recovery": 1,
+    "Work / earning": 0,
+    "Friends / community": 0,
+    "Hobbies / creativity": 1,
+    "General life admin": 0,
+  },
+  flight: {
+    "Kids / family": 1,
+    "Partner / relationships": 1,
+    "Exercise / health": 0,
+    "Rest / recovery": 1,
+    "Work / earning": 1,
+    "Friends / community": 1,
+    "Hobbies / creativity": 0,
+    "General life admin": 0,
+  },
 };
 
-const OUTSOURCE_PRESETS: Record<PresetId, Omit<OutsourceFormState, "mode" | "presetId">> = {
+const OUTSOURCE_PRESETS: Record<OutsourcePresetId, Omit<OutsourceFormState, "mode" | "presetId">> = {
   "house-cleaning": {
     diyHours: 3.5,
     outsourceCost: 160,
@@ -123,61 +143,9 @@ const OUTSOURCE_PRESETS: Record<PresetId, Omit<OutsourceFormState, "mode" | "pre
     splitPotential: "yes",
     priorities: PRESET_PRIORITY_SPLITS.laundry,
   },
-  "deal-shopping": {
-    diyHours: 1.25,
-    outsourceCost: 18,
-    frequency: "one-time",
-    handoffFriction: "high",
-    trustBarrier: "some",
-    qualityRisk: "medium",
-    personalValue: "neutral",
-    timeUsefulness: "not-really",
-    budgetReality: "stretch",
-    splitPotential: "no",
-    priorities: PRESET_PRIORITY_SPLITS["deal-shopping"],
-  },
 };
 
-const DEAL_SEARCH_PRESETS: Record<
-  PresetId,
-  Omit<DealSearchFormState, "mode" | "presetId">
-> = {
-  "house-cleaning": {
-    productPrice: 160,
-    likelySavings: 20,
-    searchHours: 0.5,
-    urgency: "medium",
-    dealEnjoyment: "hate-it",
-    hourlyTimeValue: 55,
-    priorities: PRESET_PRIORITY_SPLITS["house-cleaning"],
-  },
-  "lawn-care": {
-    productPrice: 55,
-    likelySavings: 10,
-    searchHours: 0.5,
-    urgency: "medium",
-    dealEnjoyment: "neutral",
-    hourlyTimeValue: 45,
-    priorities: PRESET_PRIORITY_SPLITS["lawn-care"],
-  },
-  "grocery-delivery": {
-    productPrice: 145,
-    likelySavings: 12,
-    searchHours: 0.25,
-    urgency: "high",
-    dealEnjoyment: "hate-it",
-    hourlyTimeValue: 50,
-    priorities: PRESET_PRIORITY_SPLITS["grocery-delivery"],
-  },
-  laundry: {
-    productPrice: 38,
-    likelySavings: 8,
-    searchHours: 0.4,
-    urgency: "low",
-    dealEnjoyment: "neutral",
-    hourlyTimeValue: 42,
-    priorities: PRESET_PRIORITY_SPLITS.laundry,
-  },
+const DEAL_SEARCH_PRESETS: Record<DealPresetId, Omit<DealSearchFormState, "mode" | "presetId">> = {
   "deal-shopping": {
     productPrice: 240,
     likelySavings: 35,
@@ -186,6 +154,24 @@ const DEAL_SEARCH_PRESETS: Record<
     dealEnjoyment: "enjoy-it",
     hourlyTimeValue: 48,
     priorities: PRESET_PRIORITY_SPLITS["deal-shopping"],
+  },
+  appliance: {
+    productPrice: 900,
+    likelySavings: 90,
+    searchHours: 0.75,
+    urgency: "low",
+    dealEnjoyment: "neutral",
+    hourlyTimeValue: 50,
+    priorities: PRESET_PRIORITY_SPLITS.appliance,
+  },
+  flight: {
+    productPrice: 450,
+    likelySavings: 40,
+    searchHours: 1,
+    urgency: "high",
+    dealEnjoyment: "hate-it",
+    hourlyTimeValue: 50,
+    priorities: PRESET_PRIORITY_SPLITS.flight,
   },
 };
 
@@ -206,7 +192,7 @@ export function createPriorityAllocation(
   };
 }
 
-export function getOutsourceDefaults(presetId: PresetId): OutsourceFormState {
+export function getOutsourceDefaults(presetId: OutsourcePresetId): OutsourceFormState {
   const preset = OUTSOURCE_PRESETS[presetId];
 
   return {
@@ -217,7 +203,7 @@ export function getOutsourceDefaults(presetId: PresetId): OutsourceFormState {
   };
 }
 
-export function getDealSearchDefaults(presetId: PresetId): DealSearchFormState {
+export function getDealSearchDefaults(presetId: DealPresetId): DealSearchFormState {
   const preset = DEAL_SEARCH_PRESETS[presetId];
 
   return {
@@ -228,9 +214,11 @@ export function getDealSearchDefaults(presetId: PresetId): DealSearchFormState {
   };
 }
 
-export function getDefaultsForPreset(presetId: PresetId) {
-  return {
-    outsource: getOutsourceDefaults(presetId),
-    "deal-search": getDealSearchDefaults(presetId),
-  };
+
+export function isOutsourcePreset(id: string): id is OutsourcePresetId {
+  return id in OUTSOURCE_PRESETS;
+}
+
+export function isDealPreset(id: string): id is DealPresetId {
+  return id in DEAL_SEARCH_PRESETS;
 }

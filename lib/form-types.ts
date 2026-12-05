@@ -1,4 +1,4 @@
-import type { DecisionMode, PresetId } from "@/lib/types";
+import type { DealPresetId, DecisionMode, OutsourcePresetId } from "@/lib/types";
 
 export const PRIORITY_OPTIONS = [
   "Kids / family",
@@ -34,7 +34,7 @@ export type PriorityAllocation = Record<PriorityCategory, number>;
 
 export type OutsourceFormState = {
   mode: Extract<DecisionMode, "outsource">;
-  presetId: PresetId;
+  presetId: OutsourcePresetId;
   diyHours: number;
   outsourceCost: number;
   frequency: TaskFrequency;
@@ -50,7 +50,7 @@ export type OutsourceFormState = {
 
 export type DealSearchFormState = {
   mode: Extract<DecisionMode, "deal-search">;
-  presetId: PresetId;
+  presetId: DealPresetId;
   productPrice: number;
   likelySavings: number;
   searchHours: number;

@@ -13,6 +13,22 @@ export type DecisionMetric = {
   context?: string;
 };
 
+export type ScoreLine = {
+  label: string;
+  /** Points (outsource) or dollars (deal search); positive favors the action. */
+  value: number;
+  detail?: string;
+};
+
+export type ScoreBreakdown = {
+  unit: "points" | "dollars";
+  lines: ScoreLine[];
+  /** Factors that contributed nothing, listed by name. */
+  zeroLines: string[];
+  total: { label: string; value: number; display: string };
+  note: string;
+};
+
 export type DecisionLens = {
   label: string;
   summary: string;
@@ -29,6 +45,9 @@ export type DecisionResultBase = {
   netTimeEstimate: DecisionMetric;
   opportunityCostSummary: string;
   sensitivityNote?: string;
+  breakdown: ScoreBreakdown;
+  /** Nearest input values where the recommendation would change. */
+  flipPoints: string[];
   stoppingRule?: string;
   confidence: DecisionConfidence;
 };
@@ -37,10 +56,8 @@ export type OutsourceDecisionResult = DecisionResultBase & {
   mode: "outsource";
   inputs: OutsourceFormState;
   comparisonScore: number;
-  diyTimeCost: number;
   outsourceCostTotal: number;
   savedTimeHours: number;
-  professionalTimeHours: number;
   priorities: PriorityAllocation;
 };
 

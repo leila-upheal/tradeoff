@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { ClockIcon, SparkIcon } from "@/components/icons";
 import { DealSearchForm } from "@/components/forms/DealSearchForm";
+import { MobileResultBar } from "@/components/MobileResultBar";
 import { OutsourceForm } from "@/components/forms/OutsourceForm";
 import { ResultPanel } from "@/components/ResultPanel";
 import { ScenarioSelector } from "@/components/ScenarioSelector";
@@ -18,10 +19,20 @@ import type {
   FormStateByMode,
   OutsourceFormState,
 } from "@/lib/form-types";
+import { ANALYTICS_ENABLED, track } from "@/lib/analytics";
 import {
   getDealSearchDefaults,
   getOutsourceDefaults,
+  isDealPreset,
+  isOutsourcePreset,
 } from "@/lib/presets";
+import {
+  decodeForm,
+  encodeForm,
+  parseStoredState,
+  STORAGE_KEY,
+  URL_PARAM,
+} from "@/lib/url-state";
 import type { DecisionMode, PresetId } from "@/lib/types";
 import {
   countAllocatedPriorityHours,
@@ -29,12 +40,58 @@ import {
   getResultReadiness,
 } from "@/lib/validation";
 
-export default function HomePage() {
-  const [mode, setMode] = useState<DecisionMode>("outsource");
-  const [forms, setForms] = useState<FormStateByMode>({
+function createDefaultForms(): FormStateByMode {
+  return {
     outsource: getOutsourceDefaults("house-cleaning"),
     "deal-search": getDealSearchDefaults("deal-shopping"),
-  });
+  };
+}
+
+export default function HomePage() {
+  const [mode, setMode] = useState<DecisionMode>("outsource");
+  const [forms, setForms] = useState<FormStateByMode>(createDefaultForms);
+  const [hydrated, setHydrated] = useState(false);
+
+  // Restore from a shared link first, then from this device. Runs after the
+  // first render so the static HTML and the client agree.
+  useEffect(() => {
+    const defaults = createDefaultForms();
+    let stored: ReturnType<typeof parseStoredState>;
+    try {
+      stored = parseStoredState(window.localStorage.getItem(STORAGE_KEY), defaults);
+    } catch {
+      stored = undefined;
+    }
+    const fromUrl = decodeForm(new URLSearchParams(window.location.search).get(URL_PARAM));
+
+    if (fromUrl) {
+      const base = stored?.forms ?? defaults;
+      setForms(
+        fromUrl.mode === "outsource"
+          ? { ...base, outsource: fromUrl }
+          : { ...base, "deal-search": fromUrl },
+      );
+      setMode(fromUrl.mode);
+      track("opened-shared-link", { once: true });
+    } else if (stored) {
+      setForms(stored.forms);
+      setMode(stored.mode);
+    }
+    setHydrated(true);
+  }, []);
+
+  // Keep the address bar and this device in sync with the answers.
+  useEffect(() => {
+    if (!hydrated) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set(URL_PARAM, encodeForm(forms[mode]));
+    window.history.replaceState(null, "", url);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode, forms }));
+    } catch {
+      // Private browsing or storage full: the URL still holds the state.
+    }
+  }, [hydrated, mode, forms]);
 
   const scenarioSectionId = "scenario-selector";
   const activePreset = forms[mode].presetId;
@@ -59,6 +116,7 @@ export default function HomePage() {
     key: K,
     value: OutsourceFormState[K],
   ) => {
+    track("edited-inputs", { once: true });
     setForms((current) => ({
       ...current,
       outsource: {
@@ -72,6 +130,7 @@ export default function HomePage() {
     key: K,
     value: DealSearchFormState[K],
   ) => {
+    track("edited-inputs", { once: true });
     setForms((current) => ({
       ...current,
       "deal-search": {
@@ -81,18 +140,26 @@ export default function HomePage() {
     }));
   };
 
+  const applyPreset = (presetId: PresetId) => {
+    if (mode === "outsource" && isOutsourcePreset(presetId)) {
+      setForms((current) => ({ ...current, outsource: getOutsourceDefaults(presetId) }));
+    } else if (mode === "deal-search" && isDealPreset(presetId)) {
+      setForms((current) => ({ ...current, "deal-search": getDealSearchDefaults(presetId) }));
+    }
+  };
+
   const handlePresetChange = (presetId: PresetId) => {
-    setForms((current) => ({
-      ...current,
-      [mode]:
-        mode === "outsource"
-          ? getOutsourceDefaults(presetId)
-          : getDealSearchDefaults(presetId),
-    }));
+    track(`preset-${presetId}`);
+    applyPreset(presetId);
+  };
+
+  const handleModeChange = (nextMode: DecisionMode) => {
+    track(`mode-${nextMode}`);
+    setMode(nextMode);
   };
 
   const resetActiveForm = () => {
-    handlePresetChange(activePreset);
+    applyPreset(activePreset);
   };
 
   const scrollToScenarioSelector = () => {
@@ -108,7 +175,7 @@ export default function HomePage() {
       : "Use the savings you actually expect.";
 
   return (
-    <main className="min-h-screen px-3 pb-14 pt-4 sm:px-5 sm:pb-20 sm:pt-7">
+    <main className="min-h-screen px-3 pb-28 pt-4 sm:px-5 sm:pt-7 lg:pb-20">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 sm:gap-5 lg:gap-6">
         <Card className="overflow-hidden px-4 py-5 sm:px-7 sm:py-7 lg:px-10 lg:py-9">
           <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
@@ -144,7 +211,7 @@ export default function HomePage() {
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="rounded-3xl border border-accent/10 bg-[linear-gradient(180deg,rgba(219,232,244,0.6),rgba(255,255,255,0.9))] p-4">
-                    <p className="text-xs uppercase tracking-[0.18em] text-ink/45">
+                    <p className="text-xs uppercase tracking-[0.18em] text-ink/60">
                       In the moment
                     </p>
                     <p className="mt-2 text-sm font-semibold text-ink">
@@ -152,7 +219,7 @@ export default function HomePage() {
                     </p>
                   </div>
                   <div className="rounded-3xl border border-[#88b8a4]/20 bg-[linear-gradient(180deg,rgba(223,239,232,0.82),rgba(255,255,255,0.94))] p-4">
-                    <p className="text-xs uppercase tracking-[0.18em] text-ink/45">
+                    <p className="text-xs uppercase tracking-[0.18em] text-ink/60">
                       What this helps with
                     </p>
                     <p className="mt-2 text-sm font-semibold text-ink">
@@ -176,7 +243,7 @@ export default function HomePage() {
             <div className="mt-5">
               <SegmentedControl
                 value={mode}
-                onChange={setMode}
+                onChange={handleModeChange}
                 options={MODE_OPTIONS.map((option) => ({
                   value: option.id,
                   label: option.label,
@@ -195,7 +262,7 @@ export default function HomePage() {
             />
 
             <div className="mt-5 rounded-[24px] border border-line/80 bg-white/78 p-4 sm:p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/45">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/60">
                 This mode compares
               </p>
               <p className="mt-3 text-sm leading-7 text-ink/68">
@@ -214,6 +281,7 @@ export default function HomePage() {
           />
 
           <ScenarioSelector
+            mode={mode}
             activePreset={activePreset}
             onSelect={handlePresetChange}
           />
@@ -242,7 +310,7 @@ export default function HomePage() {
 
             <div className="mt-5 grid gap-4">
               <div className="rounded-[22px] border border-line/80 bg-mist/55 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/45">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/60">
                   Assumption note
                 </p>
                 <p className="mt-2 text-sm leading-7 text-ink/68">
@@ -291,7 +359,23 @@ export default function HomePage() {
 
           <ResultPanel readiness={resultReadiness} result={result} />
         </div>
+
+        <footer className="px-2 pb-2 text-center text-xs leading-6 text-ink/65">
+          <p>
+            Your answers stay in your browser. They are saved on this device and in
+            the page link so you can come back or share a result. Nothing you enter
+            is sent to a server.
+            {ANALYTICS_ENABLED
+              ? " Anonymous visit counts are collected with GoatCounter, without your answers."
+              : ""}
+          </p>
+        </footer>
       </div>
+
+      <MobileResultBar
+        targetId="results"
+        recommendation={resultReadiness.isReady ? result.recommendation : undefined}
+      />
     </main>
   );
 }

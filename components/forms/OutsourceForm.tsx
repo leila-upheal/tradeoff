@@ -3,6 +3,7 @@ import { FieldWrapper } from "@/components/ui/FieldWrapper";
 import { NumericField } from "@/components/ui/NumericField";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type { OutsourceFormState } from "@/lib/form-types";
+import { NUMERIC_LIMITS } from "@/lib/limits";
 import { getNumericError } from "@/lib/validation";
 
 type OutsourceFormProps = {
@@ -19,11 +20,8 @@ export function OutsourceForm({
   priorityError,
   onChange,
 }: OutsourceFormProps) {
-  const diyHoursError = getNumericError(value.diyHours, "DIY time");
-  const outsourceCostError = getNumericError(
-    value.outsourceCost,
-    "Outsource cost",
-  );
+  const diyHoursError = getNumericError(value.diyHours, "DIY time", NUMERIC_LIMITS.diyHours);
+  const outsourceCostError = getNumericError(value.outsourceCost, "Outsource cost", NUMERIC_LIMITS.outsourceCost);
 
   return (
     <>
@@ -32,11 +30,11 @@ export function OutsourceForm({
           label="Estimated time to do it yourself"
           hint="Use your own real-world estimate, not the ideal version."
           error={diyHoursError}
-        
           inputId="diy-hours">
           <NumericField
             id="diy-hours"
             min={0}
+            max={NUMERIC_LIMITS.diyHours}
             step={0.25}
             placeholder="2.5"
             value={value.diyHours}
@@ -50,11 +48,11 @@ export function OutsourceForm({
           label="Cost to outsource"
           hint="Include the realistic all-in price you would pay."
           error={outsourceCostError}
-        
           inputId="outsource-cost">
           <NumericField
             id="outsource-cost"
             min={0}
+            max={NUMERIC_LIMITS.outsourceCost}
             step={1}
             placeholder="120"
             value={value.outsourceCost}

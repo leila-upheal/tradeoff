@@ -1,8 +1,10 @@
+import { HourlyFromSalary } from "@/components/HourlyFromSalary";
 import { PriorityAllocator } from "@/components/PriorityAllocator";
 import { FieldWrapper } from "@/components/ui/FieldWrapper";
 import { NumericField } from "@/components/ui/NumericField";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type { DealSearchFormState } from "@/lib/form-types";
+import { NUMERIC_LIMITS } from "@/lib/limits";
 import { getNumericError, getSavingsVsPriceError } from "@/lib/validation";
 
 type DealSearchFormProps = {
@@ -19,12 +21,12 @@ export function DealSearchForm({
   priorityError,
   onChange,
 }: DealSearchFormProps) {
-  const productPriceError = getNumericError(value.productPrice, "Product price");
+  const productPriceError = getNumericError(value.productPrice, "Product price", NUMERIC_LIMITS.productPrice);
   const likelySavingsError =
-    getNumericError(value.likelySavings, "Likely savings") ??
+    getNumericError(value.likelySavings, "Likely savings", NUMERIC_LIMITS.likelySavings) ??
     getSavingsVsPriceError(value.likelySavings, value.productPrice);
-  const searchHoursError = getNumericError(value.searchHours, "Search time");
-  const hourlyValueError = getNumericError(value.hourlyTimeValue, "Hourly value");
+  const searchHoursError = getNumericError(value.searchHours, "Search time", NUMERIC_LIMITS.searchHours);
+  const hourlyValueError = getNumericError(value.hourlyTimeValue, "Hourly value", NUMERIC_LIMITS.hourlyTimeValue);
 
   return (
     <>
@@ -33,11 +35,11 @@ export function DealSearchForm({
           label="Product price"
           hint="Use the current price you would pay if you stopped searching now."
           error={productPriceError}
-        
           inputId="product-price">
           <NumericField
             id="product-price"
             min={0}
+            max={NUMERIC_LIMITS.productPrice}
             step={1}
             placeholder="240"
             value={value.productPrice}
@@ -51,11 +53,11 @@ export function DealSearchForm({
           label="Likely additional savings"
           hint="What you realistically think more searching might save."
           error={likelySavingsError}
-        
           inputId="likely-savings">
           <NumericField
             id="likely-savings"
             min={0}
+            max={NUMERIC_LIMITS.likelySavings}
             step={1}
             placeholder="25"
             value={value.likelySavings}
@@ -71,11 +73,11 @@ export function DealSearchForm({
           label="Additional search time"
           hint="How much more time you expect to spend looking."
           error={searchHoursError}
-        
           inputId="search-hours">
           <NumericField
             id="search-hours"
             min={0}
+            max={NUMERIC_LIMITS.searchHours}
             step={0.25}
             placeholder="0.5"
             value={value.searchHours}
@@ -89,11 +91,11 @@ export function DealSearchForm({
           label="Hourly time value"
           hint="If you're stuck, ask: what would someone have to pay me to spend an hour on a mildly annoying task outside work?"
           error={hourlyValueError}
-        
           inputId="hourly-value">
           <NumericField
             id="hourly-value"
             min={0}
+            max={NUMERIC_LIMITS.hourlyTimeValue}
             step={1}
             placeholder="50"
             value={value.hourlyTimeValue}
@@ -102,6 +104,7 @@ export function DealSearchForm({
             suffix="/hr"
             invalid={Boolean(hourlyValueError)}
           />
+          <HourlyFromSalary onApply={(hourly) => onChange("hourlyTimeValue", hourly)} />
         </FieldWrapper>
       </div>
 

@@ -100,7 +100,7 @@ export function PriorityAllocator({
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="text-sm font-semibold text-ink">{category}</p>
-                  <p className="text-xs uppercase tracking-[0.16em] text-ink/42">
+                  <p className="text-xs uppercase tracking-[0.16em] text-ink/60">
                     {currentValue} share{currentValue === 1 ? "" : "s"}
                   </p>
                 </div>
